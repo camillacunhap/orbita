@@ -137,6 +137,8 @@ create policy "profile update own" on public.profiles for update using (id=auth.
 
 drop policy if exists "workspace members can read workspace" on public.workspaces;
 create policy "workspace members can read workspace" on public.workspaces for select using (public.is_workspace_member(id));
+drop policy if exists "workspace creator can read during setup" on public.workspaces;
+create policy "workspace creator can read during setup" on public.workspaces for select to authenticated using (created_by=auth.uid());
 drop policy if exists "authenticated users can create workspace" on public.workspaces;
 create policy "authenticated users can create workspace" on public.workspaces for insert to authenticated with check (created_by=auth.uid());
 drop policy if exists "workspace admins update workspace" on public.workspaces;
