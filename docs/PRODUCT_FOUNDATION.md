@@ -367,42 +367,55 @@ Processo:
 Esta seção descreve evidências disponíveis nessa data e deve ser atualizada após inspeções. Arquivo existente não significa funcionalidade concluída.
 
 ### 12.1 GitHub e protótipos
-- Repositório independente: camillacunhap/orbita; branch principal conhecida: main.
-- Este arquivo é a especificação-fonte.
-- README.md existe.
-- src/App.tsx foi inspecionado anteriormente e estava em uma versão de apresentação/estrutura do produto, não comprovando CRM funcional com persistência.
-- Conversas registram protótipo visual de dashboard/CRM feito em StackBlitz/Claude: navegação, métricas, contatos, busca, filtros e modal. Era demonstrativo e sem persistência real confirmada.
-- Problemas anteriores de preview: import de ./styles.css não encontrado e dependência lucide-react ausente. Não presumir que ainda existam sem testar build.
+- Repositório independente: camillacunhap/orbita; branch principal: main.
+- Arquivos confirmados na árvore atual: `src/App.tsx`, `src/main.tsx`, `src/styles.css`, `src/lib/supabase.ts`, `package.json`, `wrangler.jsonc`, `.env.example`, README e documentação.
+- A árvore atual do repositório **não contém** `supabase/migrations`, `tests/db`, `vite.config.ts` com PWA, nem os módulos locais completos relatados na sessão Claude.
+- `src/App.tsx` é uma página de apresentação do produto com lista de 14 módulos e status “Produto em estruturação”; não é CRM funcional, não tem autenticação nem persistência.
+- `src/lib/supabase.ts` cria cliente somente se URL e chave pública estiverem configuradas; a existência do cliente não comprova autenticação, schema ou políticas.
+- `package.json` atual inclui React 18, Vite 6, TypeScript 5.6, Supabase JS, lucide-react e Recharts.
+- A especificação original de 87 KB foi preservada em `docs/archive/ORBITA_DOCUMENTACAO_CENTRAL_2026-12-18.md`. O documento atual é a fonte consolidada, mas o arquivo histórico deve continuar preservado.
+- A especificação detalhada do primeiro módulo está em `docs/MODULE_01_CRM.md`; continua em elaboração, não fechada.
+- Protótipo de dashboard/CRM discutido anteriormente continua sendo referência visual, não funcionalidade comprovada.
 
-### 12.2 Trabalho local relatado pelo Claude
-Uma sessão anterior relatou fundação local em /home/claude/orbita: multiempresa, memberships, RLS, auditoria, integridade, exclusão lógica e 38 testes de isolamento aprovados, inclusive tentativas de acesso indevido negadas. Também mencionou React/TypeScript/Vite, Supabase, autenticação, clientes/equipe, PWA e headers.
-**Evidência:** relato de trabalho local do Claude. Não foi comprovado que todo esse código/teste esteja no GitHub camillacunhap/orbita nem que o banco remoto tenha sido aplicado. Reconciliar ambiente local, repositório e Supabase antes de reaproveitar. Não descartar o trabalho nem afirmar que está publicado.
+### 12.2 Trabalho local relatado pelo Claude — NÃO TRANSFERIDO
+A sessão do Claude de 18/12 relatou um projeto local em `/home/claude/orbita`, criado sem acesso remoto:
+- Migration `supabase/migrations/20261218000001_fundacao_multiempresa.sql`, com fundação multiempresa, RLS, memberships/vínculos, funções, convites, integridade e auditoria.
+- Testes `tests/db/isolamento.test.ts`: 38/38 aprovados na execução final relatada. Três sabotagens foram executadas e detectadas: leitura aberta, insert aberto e tabela sem RLS; depois o arquivo foi restaurado e 38/38 passaram.
+- Frontend React/Vite iniciado, com áreas de auth, empresa, clientes, equipe e início; PWA, cabeçalhos de segurança, limpeza de sessão e configuração de Supabase preparados.
+- A própria sessão registrou que `gh`, `psql` e Supabase CLI não estavam instalados; não havia autenticação GitHub; a configuração Supabase CLI estava “NÃO TESTADA”; `wrangler.jsonc` estava “PREPARADA, NÃO IMPLANTADA”.
+- O diretório local não foi copiado para o Windows nem enviado ao GitHub naquela sessão. O código não está na árvore atual do repositório.
+- A documentação central original foi salva separadamente e agora está arquivada no GitHub. O transcript da sessão confirma a sequência e os resultados, mas não contém necessariamente todos os arquivos-fonte completos.
+
+**Conclusão:** os 38 testes são evidência de uma execução local relatada, não de testes executáveis neste repositório nem de segurança validada no Supabase remoto. Não descartar o trabalho; recuperar os arquivos locais pelo ambiente em que foram criados antes de reimplementar a mesma fundação.
 
 ### 12.3 Supabase
-- Projeto exclusivo ÓRBITA criado; referência conhecida: eonnueknvkcigonumuxt.
+- Projeto exclusivo ÓRBITA criado; referência: `eonnueknvkcigonumuxt`.
 - API de Dados habilitada.
 - Exposição automática de novas tabelas no schema público foi desativada para controlar exposição.
-- RLS automático para novas tabelas foi discutido/ativado conforme o fluxo de configuração.
-- **Não confirmado:** migrations/tabelas aplicadas, políticas completas testadas remotamente, Auth ponta a ponta, Storage e backups.
-- Não registrar chaves públicas ou secretas neste documento; service_role/secret nunca no frontend.
+- Configuração de RLS automático para novas tabelas foi tratada durante a criação/configuração do projeto.
+- A chave publicável foi fornecida durante a configuração; não armazenar chaves no GitHub nem repetir valores neste documento.
+- **Não há evidência de migration do Claude aplicada no projeto remoto**, nem de tabelas, políticas completas, Auth ponta a ponta, Storage ou backups testados.
+- A ausência da pasta `supabase/migrations` no GitHub confirma que o SQL local ainda precisa ser recuperado e revisado antes de qualquer aplicação.
+- Não aplicar migrations ou alterar autenticação/Storage remoto sem revisar o SQL e obter autorização explícita.
 
 ### 12.4 Cloudflare
-- Worker independente conhecido: orbita.orvya.workers.dev.
-- Integração GitHub e build foram iniciados.
-- Comando de build: npm run build.
-- Deploy: npx wrangler deploy.
-- Um build foi relatado como concluído; verificar painel e teste real antes de declarar versão publicada.
-- Variáveis VITE_* são incorporadas no build; verificar configuração no ambiente correto sem registrar valores secretos.
-- Não alterar DNS/domínio principal da ORVYA.
+- Worker independente conhecido: `orbita.orvya.workers.dev`.
+- A versão do repositório `camillacunhap/orbita` foi implantada com sucesso após correções, conforme confirmação da Camilla em 18/12/2026.
+- O conteúdo atual do `src/App.tsx` é a página de apresentação do ÓRBITA; portanto, o deploy bem-sucedido não significa que o CRM, autenticação ou banco estejam funcionando.
+- `wrangler.jsonc` no repositório define o Worker independente e o build estático; verificar configuração no painel antes de novos deploys.
+- Variáveis `VITE_*` são incorporadas no build; verificar ambiente e não registrar valores secretos.
+- O deploy da página atual é distinto do projeto local de Claude, cujo `wrangler.jsonc` estava apenas preparado e não implantado.
+- Não alterar DNS/domínio principal da ORVYA, ORBE ou site institucional.
 
-### 12.5 Reconciliação técnica imediata
-1. Inspecionar árvore do repositório e commits recentes.
-2. Comparar com trabalho local do Claude e os 38 testes.
-3. Recuperar protótipo visual aprovado como referência, sem importar código do Cliente em Dia.
-4. Verificar migrations e políticas aplicadas no Supabase remoto.
-5. Verificar build/deploy e variáveis da Cloudflare.
-6. Registrar o que existe, compila, persiste e passou em teste.
-7. Continuar especificação/implementação do Módulo 1 com base no histórico já registrado.
+### 12.5 Reconciliação técnica e próximos passos
+1. Preservar a documentação original e a especificação CRM (já arquivadas no GitHub).
+2. Recuperar do ambiente local original de Claude os arquivos completos de migration, testes e frontend; não reconstruir por suposição a partir de logs parciais.
+3. Comparar esses arquivos com o repositório atual e integrar em branch/commits revisáveis, preservando a página atual e as correções de deploy.
+4. Executar novamente build, typecheck e os 38 testes no código efetivamente integrado.
+5. Revisar SQL, RLS e Storage; só então planejar aplicação ao projeto Supabase remoto.
+6. Confirmar autenticação, configuração de URL/chave pública e fluxo de convite sem expor segredos.
+7. Após revisão e autorização, implantar a versão funcional e testar isolamento entre duas empresas no ambiente apropriado.
+8. Continuar a especificação dos módulos sem marcar o Módulo 1 como fechado antes da validação da Camilla.
 
 ## 13. Critérios transversais de aceite
 
