@@ -26,6 +26,26 @@ O CRM não é o funil de vendas. Ele guarda **quem é a pessoa/organização e c
 
 **Regra de integridade:** não criar uma pessoa nova apenas porque ela participa de outra negociação, muda de empresa ou assume outro papel. Criar vínculos/contextos adicionais.
 
+## 2.1 Requisitos CRM registrados no planejamento original
+
+Os códigos abaixo preservam a origem e o estado dos requisitos na documentação central. Não transformar propostas em decisões:
+
+- **CRM-01 — APROVADO:** cadastrar pessoas físicas.
+- **CRM-02 — APROVADO:** cadastrar empresas/organizações.
+- **CRM-03 — APROVADO:** uma organização pode ter várias pessoas vinculadas (responsáveis, funcionários, compradores e outros contatos).
+- **CRM-04 — APROVADO:** uma pessoa pode existir individualmente, sem vínculo empresarial.
+- **CRM-05 — APROVADO:** cadastros representam leads, clientes ou outros estados de relacionamento sem criar um segundo cadastro quando lead vira cliente.
+- **CRM-06 — APROVADO:** evolução lead→cliente preserva histórico, interações e informações.
+- **CRM-07 — APROVADO:** evitar duplicidade de cadastros.
+- **CRM-08 — APROVADO:** vínculos pessoa–organização sem complicar o uso solo; campos empresariais opcionais e discretos.
+- **CRM-09 — APROVADO:** atender tanto negócios B2C quanto B2B com vários contatos por organização.
+- **CRM-10 — APROVADO:** quando chega mensagem de número novo por canal conectado, criar cadastro automaticamente; se número já existe, associar conversa ao cadastro existente.
+- **CRM-11 — APROVADO:** IA salva o contato no CRM e atualiza automaticamente campos a partir das respostas do cliente.
+- **CRM-12 — PROPOSTA NÃO CONFIRMADA:** identificar campos preenchidos por IA e permitir correção; correção manual não deve ser sobrescrita pela IA.
+- **CRM-13 — PROPOSTA NÃO CONFIRMADA:** reconhecer o mesmo número em formatos diferentes.
+
+Outras formas de entrada (digitação, planilha, formulário) foram apontadas como não discutidas no planejamento original; a especificação atual propõe importação e cadastro manual, mas os detalhes continuam sujeitos à validação.
+
 ## 3. Princípios de modelagem
 
 1. Pessoa e organização são entidades distintas.
@@ -123,18 +143,31 @@ Não tornar todos os campos obrigatórios por padrão. O onboarding deve permiti
 5. Não transferir automaticamente oportunidades ou histórico para a nova organização.
 6. Se uma oportunidade estiver em andamento, usuário revisa os participantes e decide se atualiza o vínculo daquela negociação.
 
-### 6.4 Pessoa atua em contexto pessoal e empresarial
+### 6.4 Situação da pessoa vinculada a uma organização-cliente — PENDENTE
+
+A documentação original deixou três alternativas sem decisão:
+
+- **A — situação individual:** cada pessoa vinculada mantém sua própria situação de lead/cliente. É flexível, mas pode inflar contagens e alertas.
+- **B — situação só na organização:** pessoas vinculadas são contatos sem situação própria. Simplifica relatórios, mas limita uma pessoa que também possa ser lead/cliente por conta própria.
+- **C — contato por padrão, situação própria opcional:** pessoas vinculadas começam como contatos (fora de contagens/alertas) e podem receber situação própria quando necessário.
+
+A alternativa C foi uma inclinação sugerida por Claude, não uma decisão da Camilla. Manter como pendência.
+
+### 6.5 Pessoa atua em contexto pessoal e empresarial
 - O cadastro da pessoa é único dentro da empresa usuária.
 - Oportunidades e atendimentos devem manter o contexto em que ocorreram.
 - Uma conversa pessoal não deve ser automaticamente anexada a uma negociação B2B.
 - Interface deve permitir identificar claramente o contexto e a organização relacionada.
 
-### 6.5 Converter lead em cliente
-1. Um pagamento é registrado e vinculado a uma oportunidade.
-2. Sistema verifica se esse pagamento satisfaz a regra de conversão.
-3. Se sim, relacionamento passa a cliente e registra data, pagamento de referência e origem da conversão.
-4. Não cria novo contato nem perde o histórico de lead.
+### 6.6 Converter lead em cliente
+- **Regra registrada pela Camilla (CRM-RN-01, rascunho):** o primeiro pagamento registrado é o marco para o lead passar a cliente.
+- Na primeira versão, o pagamento é lançado manualmente pelo atendente na oportunidade/negócio (exemplo discutido: sinal via Pix); integração com meios de pagamento fica para etapa futura.
+1. O atendente registra o pagamento e o vincula à oportunidade.
+2. O sistema aplica a regra do primeiro pagamento e atualiza a situação do relacionamento sem criar outro cadastro.
+3. Registra data, oportunidade, pagamento de referência, valor, responsável pelo lançamento e origem.
+4. Uma segunda venda da mesma pessoa é uma nova oportunidade ligada ao mesmo cadastro; a pessoa continua cliente.
 5. Estorno/cancelamento: comportamento ainda pendente; não reverter automaticamente sem regra aprovada.
+6. **PENDENTE:** confirmar se a regra de conversão pode ser configurada por empresa (ex.: primeira consulta ou assinatura de contrato em outros segmentos).
 
 ## 7. Detecção de duplicados e mesclagem
 
