@@ -162,5 +162,39 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
+
+-- Integridade entre registros do mesmo ambiente (além das políticas RLS).
+create or replace function public.validate_workspace_relations()
+returns trigger language plpgsql security definer set search_path = public
+as $ begin
+  if tg_table_name = 'contact_company_links' then
+    if not exists(select 1 from public.contacts p where p.id=new.person_id and p.workspace_id=new.workspace_id and p.kind='person' and p.archived_at is null) then
+      raise exception 'A pessoa precisa pertencer ao mesmo ambiente.';
+    end if;
+    if not exists(select 1 from public.contacts o where o.id=new.organization_id and o.workspace_id=new.workspace_id and o.kind='organization' and o.archived_at is null) then
+      raise exception 'A empresa precisa pertencer ao mesmo ambiente.';
+    end if;
+  elsif tg_table_name = 'opportunities' and new.contact_id is not null then
+    if not exists(select 1 from public.contacts c where c.id=new.contact_id and c.workspace_id=new.workspace_id) then
+      raise exception 'O contato precisa pertencer ao mesmo ambiente.';
+    end if;
+  elsif tg_table_name = 'tasks' and new.assigned_to is not null then
+    if not exists(select 1 from public.workspace_members m where m.workspace_id=new.workspace_id and m.user_id=new.assigned_to and m.status='active') then
+      raise exception 'A pessoa responsável precisa fazer parte deste ambiente.';
+    end if;
+  end if;
+  return new;
+end; $;
+
+drop trigger if exists validate_contact_company_workspace on public.contact_company_links;
+create trigger validate_contact_company_workspace before insert or update on public.contact_company_links
+for each row execute function public.validate_workspace_relations();
+drop trigger if exists validate_opportunity_contact_workspace on public.opportunities;
+create trigger validate_opportunity_contact_workspace before insert or update on public.opportunities
+for each row execute function public.validate_workspace_relations();
+drop trigger if exists validate_task_assignee_workspace on public.tasks;
+create trigger validate_task_assignee_workspace before insert or update on public.tasks
+for each row execute function public.validate_workspace_relations();
+
 grant usage on schema public to authenticated;
 grant select,insert,update,delete on public.profiles,public.workspaces,public.workspace_members,public.contacts,public.contact_company_links,public.opportunities,public.tasks,public.activity_log to authenticated;
