@@ -100,7 +100,7 @@ function App() {
             </div>
             <div className="crm-note"><ShieldCheck size={17}/><span>O cadastro de pessoas e empresas é separado dos negócios. Uma pessoa pode participar de várias oportunidades sem precisar de outro cadastro.</span></div>
           </section> :
-          <ModulePlaceholder page={page} onNew={openNew} setPage={setPage}/>}
+          <ModulePlaceholder page={page} setPage={setPage}/>}
         <footer className="app-footer"><span>ÓRBITA <i>·</i> Uma plataforma ORVYA</span><span>Organização inteligente para negócios.</span></footer>
       </div>
     </main>
@@ -124,7 +124,7 @@ function Dashboard({contacts,setPage,onNew}:any){
   </section>
 }
 
-function ModulePlaceholder({page,onNew,setPage}:any){
+function ModulePlaceholder({page,setPage}:any){
  const descriptions:any={'Funil comercial':'Acompanhe cada negociação, da primeira conversa ao fechamento.','Atendimento':'Centralize conversas e acompanhe a experiência dos seus clientes.','Agenda':'Organize compromissos, horários e recursos da sua operação.','Tarefas':'Transforme pendências em ações acompanháveis.','Propostas':'Crie propostas comerciais e acompanhe aprovações.','Automações':'Conecte etapas e reduza tarefas repetitivas.','Assistente IA':'Uma inteligência conectada à rotina do seu negócio.','Relatórios':'Indicadores para entender sua operação e tomar decisões.','Configurações':'Personalize o ambiente de trabalho da sua empresa.'}
  const icons:any={'Funil comercial':Target,'Atendimento':MessageCircle,'Agenda':CalendarDays,'Tarefas':ListTodo,'Propostas':FileText,'Automações':Workflow,'Assistente IA':Bot,'Relatórios':BarChart3,'Configurações':Settings2}
  const Icon=icons[page]||Command
