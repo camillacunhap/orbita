@@ -111,7 +111,7 @@ function App() {
 
 function StatCard({label,value,icon:Icon,tone,caption}:any){return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}><Icon size={18}/></div></div><div className="stat-value">{value}</div><div className="stat-caption">{caption}</div></div>}
 
-function Dashboard({contacts,setPage}:any){
+function Dashboard({contacts,setPage,onNew}:any){
   const leads=contacts.filter((c:Contact)=>c.status==='Lead').length
   const clients=contacts.filter((c:Contact)=>c.status==='Cliente').length
   return <section className="content-section">
