@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown,
-  CircleHelp, Clock3, Command, Download, Filter, LayoutDashboard, ListTodo, Menu,
+  Activity, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown,
+  Clock3, Command, Download, LayoutDashboard, ListTodo, Menu,
   MessageCircle, MoreHorizontal, Plus, Search, Settings2, Sparkles, Target,
-  Users, X, Building2, Mail, Phone, SlidersHorizontal, BriefcaseBusiness,
+  Users, X, Building2, Mail, Phone, BriefcaseBusiness,
   FileText, Workflow, BarChart3, Bot, ShieldCheck, PanelLeftClose
 } from 'lucide-react'
 
@@ -141,7 +141,7 @@ function ContactModal({initial,contacts,onClose,onSave}:any){
  const [source,setSource]=useState(initial?.source||'Manual')
  const [error,setError]=useState('')
  const submit=(e:any)=>{e.preventDefault();if(!name.trim()){setError('Informe o nome do contato.');return}
- const duplicate=contacts.find((c:Contact)=>c.id!==initial?.id&&((email&&c.email.toLowerCase()===email.trim().toLowerCase())||(phone&&c.phone.replace(/\\D/g,'')===phone.replace(/\\D/g,''))))
+ const duplicate=contacts.find((c:Contact)=>c.id!==initial?.id&&((email&&c.email.toLowerCase()===email.trim().toLowerCase())||(phone&&c.phone.replace(/\D/g,'')===phone.replace(/\D/g,''))))
  if(duplicate){setError(`Atenção: já existe um cadastro com telefone ou e-mail semelhante (${duplicate.name}). Revise antes de continuar.`);return}
  onSave({id:initial?.id||'c'+Date.now(),name:name.trim(),type,email:email.trim(),phone:phone.trim(),company:company.trim(),status,source,updatedAt:'Agora'})}
  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><form className="contact-modal" onSubmit={submit}><div className="modal-head"><div><div className="eyebrow">BASE DE RELACIONAMENTO</div><h2>{initial?'Editar contato':'Novo contato'}</h2><p>Cadastre uma pessoa ou organização.</p></div><button type="button" className="icon-btn" onClick={onClose}><X size={20}/></button></div><div className="type-toggle"><button type="button" className={type==='Pessoa'?'selected':''} onClick={()=>setType('Pessoa')}><Users size={16}/> Pessoa</button><button type="button" className={type==='Empresa'?'selected':''} onClick={()=>setType('Empresa')}><Building2 size={16}/> Empresa</button></div><label className="field-label">Nome {type==='Empresa'?'da empresa':'completo'}<input autoFocus value={name} onChange={e=>setName(e.target.value)} placeholder={type==='Empresa'?'Ex.: Empresa Horizonte':'Ex.: Mariana Oliveira'}/></label><div className="form-two"><label className="field-label">E-mail<div className="field-icon"><Mail size={15}/><input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="email@exemplo.com"/></div></label><label className="field-label">Telefone<div className="field-icon"><Phone size={15}/><input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="(00) 00000-0000"/></div></label></div><label className="field-label">Organização vinculada <span className="optional">Opcional</span><input value={company} onChange={e=>setCompany(e.target.value)} placeholder="Nome da empresa"/></label><div className="form-two"><label className="field-label">Situação<select value={status} onChange={e=>setStatus(e.target.value as ContactStatus)}><option>Lead</option><option>Cliente</option><option>Contato</option></select></label><label className="field-label">Origem<select value={source} onChange={e=>setSource(e.target.value)}><option>Manual</option><option>WhatsApp</option><option>Instagram</option><option>Site</option><option>Indicação</option><option>Importação</option></select></label></div>{error&&<div className="form-error">{error}</div>}<div className="modal-foot"><button type="button" className="outline-btn" onClick={onClose}>Cancelar</button><button type="submit" className="primary-btn"><Check size={16}/>{initial?'Salvar alterações':'Adicionar contato'}</button></div><p className="modal-disclaimer">Demonstração: os dados ficam armazenados somente neste navegador.</p></form></div>
