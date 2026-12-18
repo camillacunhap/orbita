@@ -66,7 +66,7 @@ function App() {
   }
   const exportCsv = () => {
     const rows=[['Nome','Tipo','E-mail','Telefone','Empresa','Situação','Origem'],...filtered.map(c=>[c.name,c.type,c.email,c.phone,c.company,c.status,c.source])]
-    const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n')
+    const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n')
     const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'})
     const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='orbita-contatos-demo.csv'; a.click(); URL.revokeObjectURL(url)
   }
